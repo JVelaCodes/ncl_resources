@@ -1,0 +1,375 @@
+---file
+ex. file green_file
+--shows base information about a file
+
+
+
+			    ---images---
+strings Steg1.jpg | grep SKY
+--The strings command will search for sequences of ASCII text and the grep command will search those sequences for any that contain “SKY”, which is present in all flags.
+
+exiftool Meta.jpg
+--Gives you all the available metadata stored with the picture
+
+binwalk green_file
+--shows every file stored within a file
+--man binwalk
+	-has other extraction commands for binwalk:
+---to extract from files and give pngs a .png extension:
+binwalk --extract --dd “png:png” green_file
+
+
+
+
+
+			---cryptography---
+Tool sites: cyberchef.cyberskyline.com
+---number bases
+can be base 2,8,16,64, or a combination (ex. 16, then 16 from result from first one)
+---shift
+shifting every letter the same number of spaces in the alphabet
+can use: **for shift in range(1,26): print(''.join([chr(ord(i)-shift) if ord(i)-shift >= ord('a') else chr(ord(i)+(26-shift)) for i in 'ciphertext']))** #just replace ciphertext with actual ciphertext, and may change 'a' to 'A' for capital charset
+---@bash
+seemingly random letters? try the Atbash Cipher (on cyberchef)
+ex. hvvmprmw ==> seenkind
+---morse code
+rather straightforward. theres a thing for it on cyberchef
+---fencing (Rail Fence Cipher Decode)
+weird cipher with a number key, ie '3' for something like Cair eruSA-0org sgaeudrpesr K-II98.ue cn seYQ3
+to get 'Courage is grace under pressure SKY-AIQI-9380.'
+---French (Vigenere Cipher)
+also weird, uses a key: qizkwcgqbs for 'Y ln xkv lubj swlzqvkht, A vmzb pjk bbua we ddgs ILQ-GQYU-8026'. looks like french
+==> I do not fear computers, I fear the lack of them SKY-QIZK-8026
+---RSA
+really difficult cipher to crack, uses keys n and e, and the ciphertext c; based off of using prime numbers, wrote a prgm for it
+bruteforcing the primes. n=1079 e=43 and c=996 894 379 631 894 82 379 852 631 677 677 194 893 gives you SKY-KRYG-5530
+
+
+
+
+
+			---hashes/passwords---
+---normal hashcat
+hashcat passwords.txt -m 0 -a 0 /usr/share/wordlists/rockyou.txt
+---hashcat w/ mask SKY-HQNT- and 4 unknowns
+hashcat -m 0 -a 3 passwords.txt 'SKY-HQNT-?d?d?d?d'
+---hashcat list w/ mask and 2 unknown digits
+hashcat -m 0 -a 6 passwords.txt list.txt ?d?d
+
+---encrypted pdf/zip
+#crack the password
+-pdf
+pdf2john encrypted.pdf > hash.txt
+-zip
+zip2john encrypted.zip > hash.txt
+...
+---option 1 - hashcat
+#remove leading filename from hash
+cat hash.txt | cut -d ":" -f 2- > clean.txt
+#save password w/ rockyou wordlist
+hashcat clean.txt -m 107 000 -a 0 /usr/share/wordlists/rockyou.txt
+#show password
+hascat clean.txt -m 10700 --show
+---option 2 - johntheripper
+#crack the password w/ rockyou wordlist
+john --wordlist=/usr/share/wordlists/rockyou.txt hash.txt
+#view cracked password
+john --show hash.txt
+
+---encrypted bitlocker stuff
+#convert to hashes using...............
+--john mask
+John --format=bitlocker-opencl -mask=?d?d?d?d?d?d[-]?d?d?d?d?d?d[-]?d?d?d?d?d?d[-]?d?d?d?d?d?d[-]?d?d?d?d?d?d[-]?d?d?d?d?d?d[-]?d?d?d?d?d?d[-]?d?d?d?d?d?d target_hash
+
+---Windows
+ophcrack with NTLM passwords (ex. 21259DD63B980471AAD3B435B51404EE:1E43E37B818AB5EDB066EB58CCDC1823)
+open ophcrack; load either single hash or pwdump file with multiple; load xp special wordlist for table
+
+---Shadow Clone
+ex.: 
+hollie:$y$j9T$/WzixhAsn8sdXhCquYzh01$KZlio78LilItobsx/17ecFf1e2SbsduhP1sZEWuHrL4:18934:0:99999:7:::
+=---------------------------------
+usr = hollie
+pass hash = $y$j9T$/WzixhAsn8sdXhCquYzh01$KZlio78LilItobsx/17ecFf1e2SbsduhP1sZEWuHrL4
+ + salt = y$j9T$/WzixhAsn8sdXhCquYzh01
+ + hash digest = KZlio78LilItobsx/17ecFf1e2SbsduhP1sZEWuHrL4
+last modified = 18934 seconds since 1970-01-01
+to crack:
+john --format=crypt --wordlist=/usr/share/wordlists/rockyou.txt hash.txt (hash list has full pass hashes)
+
+---git
+cd into main backup folder-
+ls -a #to show all hidden files
+git log #to show all commits
+git show *hash* # *hash*=commit hash from log; shows info about the commits
+git branch #shows branches
+git checkout *branch* # *branch*=branch form branches; opens dir of branch
+ls -a #use again to show stuff in branch dir
+
+git clone [repo url] (in directory to copy to)
+https:/[hostname]/[username]/[repo name]
+
+---zip files
+
+
+
+
+			-----Parsing Logs-----
+-hhhhh # unique ips:
+cat access.log | cut -d " " -f 1 | sort | uniq | wc -l
+- # (200,400) code:
+cat access.log | cut -d '"' -f 3 | cut -d ' ' -f 2 | sort | uniq -c | sort -rn
+- doorbell:
+cat access.log | grep "bell"
+- version of googlebot
+cat access.log | grep "Googlebot"
+- attempted shellshock vuln
+cat access.log | grep '() { :; };'
+- version of firefox
+cat access.log | egrep -o "Firefox/.*" | sort | uniq -c
+- common http method used (6th field)
+cat access.log | awk -F " " '{print $6}' | sort | uniq -c | sort -rn
+- How many requests were for \x04\x01\x00P\xC6\xCE\x0Eu0\x00
+cat access.log | grep '\\x04\\x01\\x00P\\xC6\\xCE\\x0Eu0\\x00' | wc -l
+
+---csv
+'comma separated values', so using cut with ',' is super handy
+
+---sqlite
+DB Browser for SQLite
+Export needed table to csv/json to look over (moz_places for exercise)
+
+---pdf info
+metadata viewer **metadata2go.com** + *exiftool*, pdf editor *WORD*
+
+---files
+grep -r -l -e 'text' ==> will output the names of the files that include 'text'; likewise, use -L in place of -l for files w/o 'text'
+*must be in directory of files for that to work, or -r /dir for starting directory 
+
+
+really cool, cuts down to unique lines of ips and files then down to the ips only to count and individually number:
+cat error.log | grep 'File does not exist' | cut -d "[" -f 4 | sort | uniq | cut -d ' ' -f 2 | cut -d ']' -f 1 | sort | uniq -c | sort -n
+[Fri Apr 10 04:57:51 2015] [error] [client 178.216.51.2] File does not exist: /usr/local/www/csmc/html/servers, referer: http://google.com
+==> 1 178.216.51.2
+
+also good to keep in mind, taking the ip that was found to have scanned the most unique addrs, and finding the number of those that had a file does not exist error (case-sensitive [so not uniq -i]:
+cat error.log | sort | grep '176.53.21.162' | grep 'File does not exist' | cut -d '[' -f 4 | sort | uniq | wc -l
+[Mon Mar 30 07:52:33 2015] [error] [client 176.53.21.162] File does not exist: /usr/local/www/csmc/html/nmaplowercheck1427690140
+== client 176.53.21.162] File does not exist: /usr/local/www/csmc/html/nmaplowercheck1427690140
+==> 1
+for actual output: 1559
+
++always sort before uniq (changes outcome of uniq w/o sorting, idk why)
++wc is for printing the number of stuff and not the actual stuff
++cut with a delimeter will give you everything between the two instances found, and increments to the next grouping per field (-f)
++grep just gives you every line that includes the string; -r for recursive file output w/ text; -v for show lines w/o text
++egrep ?
++sort -n will sort by the number at the beginning with least at top and most at bottom, useful after wc; -rn will reverse the # order (descending)
++use tr -t '\n' ',' to put all lines in one long line, separated by a comma 
+++EVENT CODES: if given through ncl as something like custom/unique event codes, check a line with each different code for syntax (ie power failures could be defined in reboots rather than as general shutdowns)
+
+
+
+			-----NETWORK TRAFFIC ANALYSIS-----
+---DNS
+DNS Protocol
+Standard Query and Standard query response
+
+---FTP
+Look mostly in Info field
+
+filter ftp.response.code == 230
+-filters searches for session successfully authenticated (230)
+
+filesize:
+filter ftp-data
+look for "Line-based text data ..."
+
+DEL == Delete
+STOR == Upload
+RETR == Download
+
+---HTTP
+md5sum: File > export objs > HTTP, use linux "md5sum" prgm to calc md5 sum
+Ex. md5sum http2.png
+out => 966007c476e0c200fba8b28b250a6379
+OR
+hashdeep http2.png
+*shows hashsum for multiple types (md5, sha-256,...)
+
+++Follow streams and then go through streams using arrows in bottom right corner. You can change the data to ascii (csv) or raw (png/jpg) then
+save that specific bit of stream to download the files and look through them.
+
+---
+
+
+
+			---Scanning and Reconnaissance---
+---nmap
+-Pn
+Treat all hosts as online (server blocks ping requests)
+-p T:#-#
+ports [tcp: prt# - prt#]
+-sU
+udp scan
+-sV
+probe open ports for service/version info
+-F
+fast scan
+-v
+verbose scan
+
+---netcat (nc/ncat)
+*use to connect to ports
+nc [hostname] [port number]
+- net-track.services.cityinthe.cloud:8090
+
+**size - 1 byte per char in file typically
+
+---metadata
+http://[url:port] ==> http://metadata.services.cityinthe.cloud:1338
+-shows 'latest' ==> http://metadata.services.cityinthe.cloud:1338/latest
+--shows 'dynamic; meta-data; user-data' ==> can append to url like dirs
+in meta-data:
+-placement/availability-zone ==> availability zone instance hosted in
+-iam/security-cred...s ==> sec creds role name
+-instance-type ==> instance type used
+-ami-id ==> os name & ver. #
+
+
+
+
+
+			---Web App Exploits---
+cookies - application tab of devtools; can find cookies like 'admin' and try changing to true
+source tab - can find stuff like js code that handles logins; reading that it sets the admin cookie
+		to true and adds the /admin to the searchbar, you can set the cookie to true manually
+		and add the /admin to get into the page
+
+/robots.txt - files not to be indexed by webservers; append to address
+	- append paths to original address to access
+code:
+- look for code using same function, dif args [parseInt(#) vs parseInt(#, #)]; numbers could be in different bases 1000 [1000] vs 01000 [512 - octal]
+
+network tab - can show payloads of functions and their types: buffer has attack vectors
+-click on an object (probably the main doc) to find the http server software used (ie nginx)
+
+-(curl stuff)
+can copy the function in the net tab as something like cURL:
+curl "https://0357baaa6ca5c3eabdd2d72665b02e23-leek.web.cityinthe.cloud/add" ^
+  -H "Accept: */*" ^
+  -H "Accept-Language: en-US,en;q=0.9" ^
+  -H "Connection: keep-alive" ^
+  -H "Content-Type: application/json" ^
+  -H "Origin: https://0357baaa6ca5c3eabdd2d72665b02e23-leek.web.cityinthe.cloud" ^
+  -H "Referer: https://0357baaa6ca5c3eabdd2d72665b02e23-leek.web.cityinthe.cloud/" ^
+  -H "Sec-Fetch-Dest: empty" ^
+  -H "Sec-Fetch-Mode: cors" ^
+  -H "Sec-Fetch-Site: same-origin" ^
+  -H "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36" ^
+  -H ^"sec-ch-ua: ^\^"Google Chrome^\^";v=^\^"129^\^", ^\^"Not=A?Brand^\^";v=^\^"8^\^", ^\^"Chromium^\^";v=^\^"129^\^"^" ^
+  -H "sec-ch-ua-mobile: ?0" ^
+  -H ^"sec-ch-ua-platform: ^\^"Windows^\^"^" ^
+  --data-raw ^"^{^\^"content^\^":^\^"stuff^\^"^}^"
+==> can tweak for info to look something like ==>
+curl 'https://[hostname]/add' \
+  -H 'Accept: */*' \
+  -H 'Content-Type: application/json' \
+  -H 'sec-ch-ua: "Not_A Brand";v="8", "Chromium";v="120", "Google Chrome";v="120"' \
+  -H 'sec-ch-ua-platform: "macOS"' \
+  --data-raw '{"content":10}' \
+  --compressed
+==data-raw should be buffer size, so increasing # outputs more
+
+curl 'https://[hostname]/add' \
+  -H 'Accept: */*' \
+  -H 'Content-Type: application/json' \
+  -H 'sec-ch-ua: "Not_A Brand";v="8", "Chromium";v="120", "Google Chrome";v="120"' \
+  -H 'sec-ch-ua-platform: ^\^"Windows^\^"^' \
+  --data-raw '{"content":100}' \
+  --compressed
+
+
++When doing password exploits where checking input vs something like " const PRE_CHECK = 'SXc0bnRDYW5keQ=='; ", " const { btoa } = window; means importing a base-64 encryption, and btoa(input) means turning 'input' to base-64. That means yo ucan take 'SXc0bnRDYW5keQ==' and decode form b64 to get password
+
+
+ENDPOINT - Go to network and filter by Fetch/XMR, and the Request URL: is the endpoint of whatever you have selected
+
+
+
+			---wireless access exploits---
+aircrack-ng - tells # of IV's (Initialization Vector - 24 bits), key (Ex. A4:81:53:B4:CF ==> 40 bits (5 Bytes) + 24 for IV = 64 bits)
+find IV's hex representation using wlan.wep.iv filter in wireshark (IEEE 802.11 ... > WEP Parameters > Initialization Vector
+Decrypt traffic using WEP key by "Edit > Preferences > Protocols > IEEE 802.11", check "Enable decryption", and add key
+
+Router info
+-aircrack-ng can give bssid (mac addr) and essid (router name) as well as encryption (ex wpa); password only with dictionary
+==> aircrack-ng -w /usr/share/wordlists/rockyou.txt -b C0:4A:00:80:76:E4 PCAP3.cap
+
+...
+Deauth victims: filter with wlan.fc.type_subtype eq 12
+
+
+
+
+
+			---Enumeration exploits---
+python:
+arg and out of xor can be xor'd for other arg
+
+
+binary:
+use file command to determine type
+use strings command to look at included information
+use objdump -M intel -d 'filename' > disassembly.asm to convert file to asm file in intel syntax
+
+chmod u+x 'filename' ==> gives full run permission
+
+use gdb disassemble main:
+  > gbd ./RE1_64bit
+  > gef> disassemble main
+
+
+
+
+
+Other:
+
+scp:
+ - '-P' = Port num (auto 22 w/o)
+ -'scp -P # local_dir/file user@ip.addr:remote_dir (windows cmd)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
